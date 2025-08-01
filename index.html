@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>💼 Panel Control – Validación Mensual</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      defer
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="bg-dark text-light">
+    <div class="container py-4">
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-info">
+          🖨️ Panel de Validación de Contadores
+        </h1>
+        <p class="lead">
+          Seguimiento mensual de impresoras – Color, B/N, Dúplex, Simples
+        </p>
+      </div>
+
+      <!-- Navegación SPA -->
+      <div class="d-flex justify-content-center gap-3 mb-4">
+        <button class="btn btn-outline-light" onclick="mostrarSeccion('carga')">
+          📥 Importar Excel
+        </button>
+
+        <button class="btn btn-outline-info"  onclick="mostrarSeccion('validarDatos')">
+          🧪 Validar Datos
+        </button>
+
+        <button class="btn btn-outline-success" onclick="mostrarSeccion('graficos')">
+          📈 Top 10
+        </button>
+
+        <button class="btn btn-outline-warning" onclick="mostrarSeccion('registro')">
+          🖨️ Registrar Impresora
+        </button>
+
+        <button class="btn btn-outline-secondary" onclick="mostrarSeccion('progreso')">
+          🔍 Progreso Mensual
+        </button>
+
+        <button class="btn btn-outline-info" onclick="mostrarSeccion('consulta')">
+          🔍 Consulta
+        </button>
+
+        <button class="btn btn-outline-success" onclick="mostrarSeccion('consumoMensual')">
+           📈 Consumo Mensual
+        </button>
+      </div>
+
+      <!-- Sección: Importar Excel -->
+      <section id="carga" class="seccion">
+        <div class="card bg-secondary text-white mb-4">
+          <div class="card-header">📥 Cargar archivo de contadores</div>
+          <div class="card-body">
+            <form id="formCargaExcel" class="row gy-3">
+              <div class="col-md-6">
+                <label class="form-label">Archivo Excel (.xlsx)</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  id="excelFile"
+                  accept=".xlsx"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Mes correspondiente</label>
+                <input type="month" class="form-control" id="mesCarga" />
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-light">
+                  Procesar archivo
+                </button>
+              </div>
+            </form>
+            <hr />
+            <div id="resultadoCargaExcel"></div>
+            <div class="text-end mt-3">
+              <button
+                id="confirmarCarga"
+                class="btn btn-success"
+                style="display: none"
+              >
+                ✅ Confirmar carga
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Resumen -->
+      <section id="validarDatos" class="seccion" style="display: none">
+        <div class="card bg-info text-dark mb-4">
+          <div class="card-header">🧪 Validación de registros</div>
+          <div class="card-body">
+            <div id="panelResumen" class="table-responsive"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Gráficos -->
+      <section id="graficos" class="seccion" style="display: none">
+        <div class="card bg-success text-white mb-4">
+          <div
+            class="card-header d-flex justify-content-between align-items-center"
+          >
+            📈 Consumo Top 10 por departamento
+           <!-- <select id="selectorAño" class="form-select w-auto text-dark">
+              <option>2025</option>
+              <option>2024</option>
+              <option>2023</option>
+            </select>-->
+          </div>
+          <div class="card-body">
+            <div class="d-flex gap-2 mb-3">
+              <!--<button class="btn btn-outline-light" onclick="dibujarGrafico()">🌎 Vista completa por departamento</button>-->
+              <button
+                class="btn btn-outline-info"
+                onclick="dibujarGraficoTop10()"
+              >
+                🔥 Top 10 consumo total
+              </button>
+              <!--<button class="btn btn-outline-success" onclick="dibujarGraficoTop10Tipo()">🎯 Top 10 Color/B/N</button>-->
+            </div>
+
+            <div class="d-flex gap-2 mb-3">
+              <select id="filtroMes" class="form-select w-auto">
+                <option value="">Mes</option>
+                <option value="01">Enero</option>
+                <option value="02">Febrero</option>
+                <option value="03">Marzo</option>
+                <option value="04">Abril</option>
+                <option value="05">Mayo</option>
+                <option value="06">Junio</option>
+                <option value="07">Julio</option>
+                <option value="08">Agosto</option>
+                <option value="09">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+
+              <select id="filtroAnio" class="form-select w-auto">
+                <option value="">Año</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+              </select>
+
+              <button
+                class="btn btn-outline-info"  onclick="dibujarGraficoTop10()">🔍 Filtrar</button>
+            </div>
+
+            <canvas
+              id="graficoDepartamentos"
+              width="100%"
+              height="300"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Registro manual -->
+      <section id="registro" class="seccion" style="display: none">
+        <div class="card bg-warning text-dark mb-4">
+          <div class="card-header">🖨️ Registro de nueva impresora</div>
+          <div class="card-body">
+            <form id="formRegistroImpresora" class="row gy-3">
+              <div class="col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="numero_serie"
+                  placeholder="Número de serie"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="modelo"
+                  placeholder="Modelo"
+                />
+              </div>
+              <div class="col-md-6">
+                <select class="form-select" name="tipo">
+                  <option value="Color">Color</option>
+                  <option value="B/N">B/N</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="ubicacion"
+                  placeholder="Ubicación"
+                />
+              </div>
+              <div class="col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="departamento"
+                  placeholder="Departamento"
+                />
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-dark">
+                  Registrar impresora
+                </button>
+              </div>
+            </form>
+            <div id="resultadoRegistro" class="mt-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Progreso mensual -->
+      <section id="progreso" class="seccion" style="display: none">
+        <div class="card bg-secondary text-white mb-4">
+          <div class="card-header">
+            🔍 Progreso de carga mensual por impresora
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <button class="btn btn-outline-light" onclick="cargarProgreso()">
+                Actualizar progreso
+              </button>
+            </div>
+            <div id="tablaProgreso" class="table-responsive"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Consulta de consumos -->
+      <section id="consulta" class="seccion" style="display: none">
+        <div class="card bg-dark text-white mb-4">
+          <div class="card-header">🔍 Consultar consumo mensual</div>
+          <div class="card-body">
+            <form class="row gy-3" id="formFiltroConsumo">
+              <div class="col-md-4">
+                <label class="form-label">Año</label>
+                <select class="form-select" id="filtroAnio">
+                  <option value="">(Todos)</option>
+                  <option>2025</option>
+                  <option>2024</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Desde</label>
+                <input type="month" class="form-control" id="filtroDesde" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Hasta</label>
+                <input type="month" class="form-control" id="filtroHasta" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Número de serie</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="filtroSerie"
+                  placeholder="Ej: MX3CRD406V"
+                />
+              </div>
+              <div class="col-md-6 d-flex align-items-end justify-content-end">
+                <button type="submit" class="btn btn-info">🔍 Filtrar</button>
+              </div>
+            </form>
+
+            <hr />
+            <div id="resultadoFiltro" class="table-responsive mt-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: consumos mensuales-->
+
+      <!-- Sección: Consumo Mensual -->
+<section id="consumoMensual" class="seccion">
+  <div class="card bg-secondary text-white mb-4">
+    <div class="card-header">📈 Consumo Mensual por Impresora</div>
+    <div class="card-body">
+      <!-- Filtros -->
+      <form id="formFiltroConsumo" class="row gy-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Mes a consultar</label>
+          <input type="month" class="form-control" id="mesConsumo" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Seleccionar impresora</label>
+          <select class="form-select" id="impresoraSelect">
+            <option value="">Todas</option>
+            <!-- Aquí se insertan opciones desde PHP -->
+          </select>
+        </div>
+        <div class="col-12 text-end">
+          <button type="submit" class="btn btn-light">🔎 Consultar consumo</button>
+        </div>
+      </form>
+
+      <hr />
+
+      <!-- Gráfico -->
+      <div class="mb-4">
+        <canvas id="graficoConsumo"></canvas>
+      </div>
+
+      <!-- Tabla resumen -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped table-dark">
+          <thead class="table-info text-center">
+            <tr>
+              <th>Impresora</th>
+              <th>Color</th>
+              <th>B/N</th>
+              <th>Dúplex</th>
+              <th>Simples</th>
+            </tr>
+          </thead>
+          <tbody id="tablaConsumoBody">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+   
+<!-- Footer -->
+      <footer class="text-center text-secondary mt-4">
+        <small
+          >Desarrollado por Jorge Cubillos Vargas· Sistema de auditoría mensual HP · Versión
+          1.0 🚀</small
+        >
+      </footer>
+    </div>
+    <script src="js/app.js"></script>
+    <script src="js/grafico.js"></script>
+  </body>
+</html>
